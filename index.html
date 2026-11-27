@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>你是什么小动物人格</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+:root{
+  --bg:#f6f7f1; --paper:#fcfdf8; --card:#ffffff;
+  --ink:#2e3229; --soft:#5f6657; --faint:#9da690;
+  --mint:#7fb89a; --mint-deep:#4f8a6c; --mint-soft:#e4f1e8;
+  --orange:#e8a86a; --orange-soft:#f8ecdd;
+  --line:#e4e8da; --radius:24px; --shadow:0 12px 34px rgba(90,130,100,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(1100px 680px at 85% -10%, rgba(232,168,106,.16), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(127,184,154,.16), transparent 55%),
+    var(--bg);
+  color:var(--ink); min-height:100vh; line-height:1.6;
+}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px;}
+.view{display:none;animation:fadeIn .45s ease both;}
+.view.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+#home{min-height:100vh;padding:40px 0;}
+#home.active{display:flex;flex-direction:column;justify-content:center;}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:42px 30px 34px;position:relative;overflow:hidden;}
+.hero .blob{position:absolute;width:180px;height:180px;border-radius:50%;filter:blur(10px);opacity:.5;}
+.hero .blob.b1{background:var(--mint-soft);top:-60px;right:-50px;}
+.hero .blob.b2{background:var(--orange-soft);bottom:-70px;left:-60px;}
+.hero .inner{position:relative;}
+.hero .kicker{letter-spacing:.3em;font-size:12px;color:var(--orange);margin-bottom:18px;}
+.hero h1{font-weight:900;font-size:30px;line-height:1.4;margin-bottom:16px;}
+.hero h1 .hl{color:var(--mint-deep);}
+.hero p.desc{color:var(--soft);font-size:15px;margin-bottom:26px;}
+.tag-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px;}
+.tag{font-size:13px;color:var(--mint-deep);background:var(--mint-soft);border-radius:999px;padding:6px 14px;}
+.meta-row{display:flex;gap:18px;padding:16px 0 26px;border-top:1px dashed var(--line);}
+.meta-row .m{flex:1;text-align:center;}
+.meta-row .m b{display:block;font-size:22px;color:var(--mint-deep);}
+.meta-row .m span{font-size:12px;color:var(--faint);}
+.btn{display:block;width:100%;border:none;cursor:pointer;font-family:inherit;font-size:17px;font-weight:700;letter-spacing:.14em;color:#fff;background:linear-gradient(135deg,var(--mint),var(--mint-deep));padding:17px 20px;border-radius:18px;box-shadow:0 12px 24px rgba(79,138,108,.3);transition:transform .18s ease,box-shadow .18s ease;}
+.btn:active{transform:translateY(2px);}
+.btn.ghost{background:transparent;color:var(--mint-deep);border:1.5px solid var(--mint);box-shadow:none;margin-top:14px;}
+.disclaimer{margin-top:22px;text-align:center;font-size:12px;color:var(--faint);}
+
+#quiz{padding:28px 0 40px;}
+.quiz-head{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+.quiz-head .step{font-size:14px;color:var(--soft);white-space:nowrap;font-weight:500;}
+.progress{flex:1;height:9px;background:#e3ecdf;border-radius:999px;overflow:hidden;}
+.progress i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--orange),var(--mint));transition:width .4s ease;}
+.q-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 24px 24px;margin-top:10px;}
+.q-index{font-size:12px;letter-spacing:.25em;color:var(--orange);margin-bottom:12px;}
+.q-title{font-size:21px;font-weight:700;line-height:1.55;margin-bottom:24px;}
+.opts{display:flex;flex-direction:column;gap:14px;}
+.opt{display:flex;gap:14px;align-items:flex-start;cursor:pointer;border:1.5px solid var(--line);border-radius:18px;padding:16px;background:var(--paper);transition:all .18s ease;}
+.opt:hover{border-color:var(--mint);}
+.opt .badge{flex:0 0 30px;height:30px;border-radius:10px;background:#e8efe4;color:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;}
+.opt .txt{font-size:15.5px;color:var(--ink);}
+.opt.selected{border-color:var(--mint);background:var(--mint-soft);}
+.opt.selected .badge{background:var(--mint);color:#fff;}
+.quiz-foot{display:flex;gap:12px;margin-top:22px;}
+.quiz-foot .btn{flex:1;}
+.btn-back{flex:0 0 48px;border:1.5px solid var(--line);background:var(--card);border-radius:18px;color:var(--soft);font-size:18px;cursor:pointer;}
+.q-card.enter{animation:qIn .38s ease both;}
+@keyframes qIn{from{opacity:0;transform:translateX(26px);}to{opacity:1;transform:translateX(0);}}
+
+#result{padding:30px 0 50px;}
+.result-card{background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;}
+.result-banner{padding:40px 26px 30px;text-align:center;color:#fff;}
+.result-banner .r-kicker{letter-spacing:.28em;font-size:12px;opacity:.9;margin-bottom:14px;}
+.result-banner .r-avatar{width:84px;height:84px;margin:0 auto 16px;border-radius:28px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;}
+.result-banner .r-name{font-size:28px;font-weight:900;letter-spacing:.06em;}
+.result-banner .r-cat{margin-top:8px;font-size:14px;opacity:.92;}
+.r-quote{margin:0 26px;padding:22px 20px;background:var(--orange-soft);border-left:3px solid var(--orange);border-radius:0 16px 16px 0;font-size:17px;font-weight:500;color:var(--ink);margin-top:24px;}
+.r-body{padding:26px 26px 10px;}
+.r-block{margin-bottom:24px;}
+.r-block h3{font-size:16px;color:var(--mint-deep);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.r-block h3::before{content:"";width:8px;height:8px;background:var(--orange);border-radius:3px;transform:rotate(45deg);}
+.r-block p{font-size:15px;color:var(--soft);}
+.trait-list{display:flex;flex-wrap:wrap;gap:10px;}
+.trait-list span{background:var(--mint-soft);color:var(--mint-deep);border-radius:999px;padding:7px 14px;font-size:13.5px;}
+.egg{background:var(--paper);border:1px dashed var(--orange);border-radius:16px;padding:16px 18px;font-size:14px;color:var(--orange);}
+.bars{display:flex;flex-direction:column;gap:12px;}
+.bar-row{display:flex;align-items:center;gap:12px;}
+.bar-row .bl{flex:0 0 70px;font-size:13px;color:var(--soft);}
+.bar-row .bt{flex:1;height:9px;background:#e6ece1;border-radius:999px;overflow:hidden;}
+.bar-row .bt i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--orange),var(--mint));}
+.bar-row .bv{flex:0 0 30px;text-align:right;font-size:12px;color:var(--faint);}
+.r-note{font-size:12px;color:var(--faint);margin-top:8px;}
+.result-actions{padding:0 26px 30px;}
+.share-tip{text-align:center;font-size:12px;color:var(--faint);margin:18px 0 0;}
+
+@media (max-width:480px){
+  .hero{padding:32px 22px 26px;}
+  .hero h1{font-size:25px;}
+  .q-card{padding:24px 18px 18px;}
+  .q-title{font-size:19px;}
+  .result-banner .r-name{font-size:24px;}
+  .r-body{padding:22px 20px 8px;}
+  .result-actions{padding:0 20px 26px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="home" class="view active">
+    <div class="hero">
+      <div class="blob b1"></div><div class="blob b2"></div>
+      <div class="inner">
+        <div class="kicker">动 物 拟 人 性 格 测 算</div>
+        <h1>你是什么<br><span class="hl">小动物人格</span></h1>
+        <p class="desc">从行为习惯、社交方式、情绪反应、精力状态和独处偏好切入，看看你的性格气质更接近哪一种小动物。</p>
+        <div class="tag-row">
+          <span class="tag">灵动小猫</span><span class="tag">忠诚大狗</span><span class="tag">群居松鼠</span>
+          <span class="tag">慢树懒</span><span class="tag">机敏狐狸</span><span class="tag">独立猫头鹰</span><span class="tag">温和小兔</span>
+        </div>
+        <div class="meta-row">
+          <div class="m"><b>40</b><span>道情境选择题</span></div>
+          <div class="m"><b>7</b><span>类动物人格</span></div>
+          <div class="m"><b>3</b><span>分钟左右</span></div>
+        </div>
+        <button type="button" class="btn" onclick="startQuiz()">开 始 测 试</button>
+        <p class="disclaimer">本测试为趣味性格联想，不构成专业心理测评或人格定论。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="quiz" class="view">
+    <div class="quiz-head">
+      <span class="step" id="stepText">1 / 40</span>
+      <div class="progress"><i id="barFill"></i></div>
+    </div>
+    <div class="q-card" id="qCard">
+      <div class="q-index" id="qIndex">第 1 题</div>
+      <div class="q-title" id="qTitle"></div>
+      <div class="opts" id="opts"></div>
+    </div>
+    <div class="quiz-foot">
+      <button type="button" class="btn-back" id="btnBack" onclick="prevQ()">←</button>
+      <button type="button" class="btn" id="btnNext" onclick="nextQ()">下一题</button>
+    </div>
+  </section>
+
+  <section id="result" class="view">
+    <div class="result-card" id="resultCard"></div>
+    <div class="result-actions">
+      <button type="button" class="btn ghost" onclick="restart()">再 测 一 次</button>
+      <p class="share-tip">截图保存本页，看看你是哪只小动物。</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const DIMS = {
+  cat:     {label:"灵动小猫"},
+  dog:     {label:"忠诚大狗"},
+  squirrel:{label:"群居松鼠"},
+  sloth:   {label:"慢树懒"},
+  fox:     {label:"机敏狐狸"},
+  owl:     {label:"独立猫头鹰"},
+  rabbit:  {label:"温和小兔"}
+};
+
+const QUESTIONS = [
+  {q:"刚到一个陌生环境，你的第一反应？", options:[
+    {t:"先观察一圈、摸清情况再靠近", d:"cat"},
+    {t:"主动凑过去、热情打招呼", d:"dog"},
+    {t:"到处转悠、很快结识新朋友", d:"squirrel"},
+    {t:"慢慢适应、不急着表态", d:"sloth"}
+  ]},
+  {q:"朋友们聚在一起，你通常？", options:[
+    {t:"脑子转得快、出主意接话茬", d:"fox"},
+    {t:"安静待着、心里看得很明白", d:"owl"},
+    {t:"随和温顺、顺着大家意思来", d:"rabbit"},
+    {t:"偶尔撒娇黏人、看心情靠近", d:"cat"}
+  ]},
+  {q:"休息时被人打扰，你？", options:[
+    {t:"有点不耐烦、想躲清净", d:"cat"},
+    {t:"还是愿意起身帮忙照应", d:"dog"},
+    {t:"笑着应付一下、不往心里去", d:"squirrel"},
+    {t:"慢吞吞被吵醒、先缓一阵", d:"sloth"}
+  ]},
+  {q:"遇到好吃的或好玩的，你会？", options:[
+    {t:"琢磨怎么把它玩明白", d:"fox"},
+    {t:"先自己消化、不急于分享", d:"owl"},
+    {t:"软乎乎地表达喜欢和满足", d:"rabbit"},
+    {t:"拉上伙伴一起享用", d:"squirrel"}
+  ]},
+  {q:"情绪低落时，你一般怎么消化？", options:[
+    {t:"自己舔伤口、缓过来再说", d:"cat"},
+    {t:"找信任的人倾诉求安慰", d:"dog"},
+    {t:"成群结队玩一圈就忘了", d:"squirrel"},
+    {t:"睡一觉、慢慢来不着急", d:"sloth"}
+  ]},
+  {q:"你更享受哪种相处距离？", options:[
+    {t:"若即若离、靠近又留余地", d:"fox"},
+    {t:"保持独立、少黏在一起", d:"owl"},
+    {t:"贴贴亲昵、被人好好照顾", d:"rabbit"},
+    {t:"熟络亲密、彼此惦记", d:"dog"}
+  ]},
+  {q:"面对一个新任务，你？", options:[
+    {t:"先试探摸索、看哪里顺手", d:"cat"},
+    {t:"接下就认真负责地完成", d:"dog"},
+    {t:"拉同伴分工、热热闹闹推进", d:"squirrel"},
+    {t:"不紧不慢、按自己节奏做", d:"sloth"}
+  ]},
+  {q:"别人评价你最常说哪一句？", options:[
+    {t:"机灵、反应特别快", d:"fox"},
+    {t:"沉静、有自己的想法", d:"owl"},
+    {t:"温柔、让人很放松", d:"rabbit"},
+    {t:"有点小傲娇、不好接近", d:"cat"}
+  ]},
+  {q:"受了委屈或受伤，你会表现出来吗？", options:[
+    {t:"藏在心里、不愿示弱", d:"owl"},
+    {t:"直接寻求安慰、黏着对方", d:"rabbit"},
+    {t:"对熟人袒露、对外人收敛", d:"dog"},
+    {t:"闹点小脾气、让人哄一哄", d:"cat"}
+  ]},
+  {q:"周末一个人待着时，你的状态？", options:[
+    {t:"自娱自乐、自得其乐", d:"squirrel"},
+    {t:"躺着不动、能量慢慢回充", d:"sloth"},
+    {t:"独自思考、梳理脑子里的事", d:"owl"},
+    {t:"蜷着放松、怎么舒服怎么来", d:"rabbit"}
+  ]},
+  {q:"遇到喜欢的人或事，你？", options:[
+    {t:"主动靠近、努力对它好", d:"dog"},
+    {t:"若即若离、等对方先迈步", d:"fox"},
+    {t:"默默记在心里、悄悄观察", d:"owl"},
+    {t:"小心翼翼、软软地表达好感", d:"rabbit"}
+  ]},
+  {q:"一群人里，你通常扮演什么角色？", options:[
+    {t:"灵动机敏、活跃气氛的那个", d:"cat"},
+    {t:"忠诚可靠、托底的那个", d:"dog"},
+    {t:"攒局结伴、联络大家的那个", d:"squirrel"},
+    {t:"不抢风头、慢慢跟在后面的那个", d:"sloth"}
+  ]},
+  {q:"你对安全感的需求是？", options:[
+    {t:"熟悉的环境和稳定的关系", d:"dog"},
+    {t:"不被打扰、能自由来去的空间", d:"fox"},
+    {t:"安静独处、精神上自给自足", d:"owl"},
+    {t:"被呵护、有柔软依靠的感觉", d:"rabbit"}
+  ]},
+  {q:"突发状况来临时，你？", options:[
+    {t:"警觉竖起、快速判断应对", d:"cat"},
+    {t:"挺身而出、护着身边人", d:"dog"},
+    {t:"拉着大家一起想办法", d:"squirrel"},
+    {t:"先愣一下、慢慢反应过来", d:"sloth"}
+  ]},
+  {q:"你待人接物的节奏更像？", options:[
+    {t:"沉稳有度、想清楚再说", d:"owl"},
+    {t:"温和有礼、不与人争", d:"rabbit"},
+    {t:"跳脱多变、心情写在脸上", d:"cat"},
+    {t:"热情直接、不绕弯子", d:"dog"}
+  ]},
+  {q:"被大家忽略时，你？", options:[
+    {t:"有点失落、想被注意到", d:"squirrel"},
+    {t:"无所谓、独处更自在", d:"sloth"},
+    {t:"退到一旁、冷眼观察", d:"fox"},
+    {t:"安静待着、不强求存在感", d:"owl"}
+  ]},
+  {q:"你更容易依赖谁？", options:[
+    {t:"少数几个深交的老朋友", d:"rabbit"},
+    {t:"对自己认可的人很掏心", d:"dog"},
+    {t:"独立惯了、不太依赖别人", d:"owl"},
+    {t:"随心情、黏上谁算谁", d:"cat"}
+  ]},
+  {q:"面对别人的夸奖，你的反应？", options:[
+    {t:"机灵地接住、顺势调侃", d:"fox"},
+    {t:"内敛收下、心里记着", d:"owl"},
+    {t:"害羞脸红、有点不好意思", d:"rabbit"},
+    {t:"表面淡定、偷偷开心", d:"cat"}
+  ]},
+  {q:"闲暇时，你最像在做什么？", options:[
+    {t:"四处收集有意思的小物件", d:"squirrel"},
+    {t:"趴着发呆、放空一整天", d:"sloth"},
+    {t:"钻研自己感兴趣的问题", d:"owl"},
+    {t:"慵懒晒太阳、打发时间", d:"rabbit"}
+  ]},
+  {q:"你处理争执的方式更接近？", options:[
+    {t:"先护着自己人、不让受委屈", d:"dog"},
+    {t:"找准破绽、用道理化解", d:"fox"},
+    {t:"回避冲突、不想硬碰硬", d:"rabbit"},
+    {t:"炸毛冷战、等情绪过去再说", d:"cat"}
+  ]},
+  {q:"你对新鲜事物的好奇度？", options:[
+    {t:"爱凑热闹、什么都想试", d:"squirrel"},
+    {t:"慢慢了解、不急着接触", d:"sloth"},
+    {t:"理性评估、看准了再入手", d:"owl"},
+    {t:"被勾起兴趣就立刻凑近", d:"cat"}
+  ]},
+  {q:"深夜独处时，你脑子里通常在？", options:[
+    {t:"复盘白天的人和事", d:"fox"},
+    {t:"想自己的心事和规划", d:"owl"},
+    {t:"放松放空、准备入睡", d:"rabbit"},
+    {t:"回味情绪、有点小敏感", d:"cat"}
+  ]},
+  {q:"日程被排得满满当当，你？", options:[
+    {t:"精力旺盛、忙得过来", d:"dog"},
+    {t:"喜欢热闹、多线也开心", d:"squirrel"},
+    {t:"喘不过气、需要留白", d:"sloth"},
+    {t:"筛选一下、只做想做的", d:"owl"}
+  ]},
+  {q:"你最在意身边人的哪一点？", options:[
+    {t:"真诚可靠、值得托付", d:"dog"},
+    {t:"聪明合拍、聊得到一块", d:"fox"},
+    {t:"懂得尊重我的独立", d:"owl"},
+    {t:"温柔体贴、能接住我的情绪", d:"rabbit"}
+  ]},
+  {q:"在熟悉的人面前，你会？", options:[
+    {t:"耍点小脾气、展露傲娇", d:"cat"},
+    {t:"毫无保留、热忱相待", d:"dog"},
+    {t:"玩得很开、活跃全场", d:"squirrel"},
+    {t:"卸下防备、慢慢松弛下来", d:"sloth"}
+  ]},
+  {q:"遇到难题，你倾向？", options:[
+    {t:"靠敏锐嗅觉找突破口", d:"fox"},
+    {t:"自己钻研、不轻易求人", d:"owl"},
+    {t:"想找人陪着一起面对", d:"rabbit"},
+    {t:"组队求助、靠集体智慧", d:"squirrel"}
+  ]},
+  {q:"你表达亲近的方式更像？", options:[
+    {t:"用行动默默守护对方", d:"dog"},
+    {t:"用眼神和细节悄悄暗示", d:"cat"},
+    {t:"随和亲昵、主动示好", d:"squirrel"},
+    {t:"温声细语、小心翼翼靠近", d:"rabbit"}
+  ]},
+  {q:"你最怕哪种环境？", options:[
+    {t:"被束缚、失去自由和边界", d:"fox"},
+    {t:"嘈杂喧闹、没有独处空间", d:"owl"},
+    {t:"粗暴冷漠、缺乏安全感", d:"rabbit"},
+    {t:"背叛辜负、真心被人踩碎", d:"dog"}
+  ]},
+  {q:"你精力最旺盛的时候是？", options:[
+    {t:"晚上安静下来、思路清楚", d:"owl"},
+    {t:"轻松随性、晒晒太阳就很满足", d:"sloth"},
+    {t:"热闹人群里、越聊越兴奋", d:"squirrel"},
+    {t:"被好奇勾起、立刻行动", d:"cat"}
+  ]},
+  {q:"面对规则和边界，你？", options:[
+    {t:"心里有数、把握分寸", d:"owl"},
+    {t:"温和配合、不惹事端", d:"rabbit"},
+    {t:"偶尔调皮、想钻点空子", d:"cat"},
+    {t:"守承诺、对规则很上心", d:"dog"}
+  ]},
+  {q:"别人来求助时，你？", options:[
+    {t:"出谋划策、帮着想办法", d:"fox"},
+    {t:"先听对方说、再给理性建议", d:"owl"},
+    {t:"轻声安慰、陪着缓一缓", d:"rabbit"},
+    {t:"二话不说、能帮就帮", d:"dog"}
+  ]},
+  {q:"你的观察方式更像？", options:[
+    {t:"眼睛尖、留意每个小细节", d:"cat"},
+    {t:"看人看长远、重品性", d:"dog"},
+    {t:"收集各方信息、综合判断", d:"squirrel"},
+    {t:"不急不躁、慢慢看清楚", d:"sloth"}
+  ]},
+  {q:"你更想待在人多还是人少的地方？", options:[
+    {t:"动静皆宜、看场合切换", d:"fox"},
+    {t:"偏安静、独处更养人", d:"owl"},
+    {t:"偏温和、陪伴着就好", d:"rabbit"},
+    {t:"偏热闹、有人气才踏实", d:"dog"}
+  ]},
+  {q:"受了委屈之后，你通常？", options:[
+    {t:"转头忘掉、不大记仇", d:"squirrel"},
+    {t:"自我消化、不声张", d:"sloth"},
+    {t:"复盘利弊、不白吃亏", d:"fox"},
+    {t:"情绪写在脸上、需要被哄", d:"cat"}
+  ]},
+  {q:"你更相信自己的哪一点？", options:[
+    {t:"观察力和应变能力", d:"cat"},
+    {t:"忠诚和担当", d:"dog"},
+    {t:"直觉和灵活度", d:"fox"},
+    {t:"独立思考和判断力", d:"owl"}
+  ]},
+  {q:"你做决定的速度？", options:[
+    {t:"跟着感觉、想做就做", d:"squirrel"},
+    {t:"慢工细活、想很久才定", d:"sloth"},
+    {t:"权衡清楚、果断拍板", d:"fox"},
+    {t:"温柔犹豫、怕选错伤害人", d:"rabbit"}
+  ]},
+  {q:"你最喜欢被怎样对待？", options:[
+    {t:"被坚定选择、长久陪伴", d:"dog"},
+    {t:"被看懂心思、不被打扰", d:"cat"},
+    {t:"被尊重空间、平等相处", d:"owl"},
+    {t:"被呵护宠爱、软乎乎相待", d:"rabbit"}
+  ]},
+  {q:"你在群体里的定位更像？", options:[
+    {t:"机灵谋士、出主意的角色", d:"fox"},
+    {t:"冷静观察者、少发言的角色", d:"owl"},
+    {t:"和善老好人、照顾情绪的角色", d:"rabbit"},
+    {t:"张罗伙伴、带动节奏的角色", d:"squirrel"}
+  ]},
+  {q:"累了一天，你最想？", options:[
+    {t:"钻进熟悉的小窝休息", d:"cat"},
+    {t:"和亲近的人待在一起", d:"dog"},
+    {t:"瘫着不动、彻底放空", d:"sloth"},
+    {t:"自己待着、谁也别来找", d:"owl"}
+  ]},
+  {q:"抛开外界评价，你骨子里更像？", options:[
+    {t:"通透机敏、有自己的算盘", d:"fox"},
+    {t:"沉静独立、内心自有秩序", d:"owl"},
+    {t:"温和柔软、待人真心", d:"rabbit"},
+    {t:"热情忠诚、护短又重情", d:"dog"}
+  ]}
+];
+
+const PERSONAS = {
+  cat:{
+    name:"灵动小猫型", title:"傲娇灵动者", avatar:"猫",
+    traits:["机灵傲娇","敏感细腻","独立自主","来去随性"],
+    reason:"你的性格像一只灵动的小猫：观察力强、心思细腻，时而黏人时而独处，情绪来得快去得也快。你有自己的节奏和边界，不喜欢被勉强，靠近你需要慢慢来。",
+    scenes:["需要敏锐观察的场景","可自由独处的工作环境","尊重你边界的关系","看心情切换状态的相处"],
+    careers:["观察创意类方向","灵活自由型岗位","独立完成型角色"],
+    hidden:"你的隐藏优势是「敏感与应变」——你能捕捉细微变化、快速调整状态，这种灵劲儿让你在陌生场合也能从容游走。",
+    egg:"彩蛋：谁能耐心等到你主动撒娇，谁就是被你认可的人。",
+    quote:"“我可以很黏人，但前提是我愿意。”",
+    banner:"linear-gradient(160deg,#c99a8a,#8a5f50)"
+  },
+  dog:{
+    name:"忠诚大狗型", title:"热忱守护者", avatar:"犬",
+    traits:["热情忠诚","可靠担当","重情重义","待人热忱"],
+    reason:"你的性格像一只忠诚的大狗：真诚直率、待人热忱，认定的人就掏心相待，遇到难处愿意挺身而出。你重承诺、有担当，是身边人可以依靠的托底角色。",
+    scenes:["需要担当和守护的关系","团队协作中托底的位置","长期稳定、值得信赖的环境","付出型的相处模式"],
+    careers:["责任担当类方向","协作陪伴型岗位","可靠忠诚的长期角色"],
+    hidden:"你的隐藏优势是「真诚与担当」——你不玩心机、说到做到，这种踏实可靠的热情，会让身边人愿意长久信任你。",
+    egg:"彩蛋：你护起短来，比谁都坚决。",
+    quote:"“认准的人，我就一直站在你这边。”",
+    banner:"linear-gradient(160deg,#d99a5f,#a86a38)"
+  },
+  squirrel:{
+    name:"群居松鼠型", title:"热闹社交者", avatar:"松",
+    traits:["外向活泼","善于结伴","精力充沛","乐观热闹"],
+    reason:"你的性格像一只群居的松鼠：喜欢热闹、爱凑热闹，擅长攒局结伴、联络朋友，精力充沛又乐观。你在人群里充电，靠互动和分享获得快乐，朋友多、路子活。",
+    scenes:["需要对外联络的社交场景","群体协作的团队环境","热闹有人气的生活氛围","结伴同行的相处方式"],
+    careers:["社交联络类方向","活动组织型岗位","活跃气氛的连接角色"],
+    hidden:"你的隐藏优势是「合群与活力」——你能自然带动气氛、把人聚到一起，这种乐观和热情是很有感染力的社交天赋。",
+    egg:"彩蛋：看到有意思的事，你第一反应是喊上朋友。",
+    quote:"“热闹凑在一起，日子就不闷。”",
+    banner:"linear-gradient(160deg,#b8b05f,#7d7a38)"
+  },
+  sloth:{
+    name:"慢树懒型", title:"从容慢半拍", avatar:"懒",
+    traits:["从容淡定","节奏缓慢","不争不抢","自愈力强"],
+    reason:"你的性格像一只慢树懒：做事不紧不慢，按自己的节奏来，不爱争抢也不焦虑。你松弛淡然，需要留白和独处来回充能，慢反而让你把情绪和生活打理得很稳。",
+    scenes:["节奏舒缓的生活环境","可独立完成、不赶进度的任务","低压力、少内耗的关系","按部就班的相处方式"],
+    careers:["专注细致类方向","慢节奏稳定型岗位","从容自持的长期角色"],
+    hidden:"你的隐藏优势是「淡定与自洽」——你不容易被外界节奏带乱，这种慢半拍的从容，让你心态稳、抗消耗。",
+    egg:"彩蛋：别人急得跳脚，你还在慢慢想下一步。",
+    quote:"“快慢都是我的节奏，不着急。”",
+    banner:"linear-gradient(160deg,#8aa87a,#5c7d50)"
+  },
+  fox:{
+    name:"机敏狐狸型", title:"聪慧机灵者", avatar:"狐",
+    traits:["机敏聪慧","反应迅速","洞察敏锐","灵活善变"],
+    reason:"你的性格像一只机敏的狐狸：脑子转得快、反应灵，善于观察形势、找准办法。你聪明通透、有自己的算盘，遇到问题能迅速找到突破口，是人群里的机灵谋士。",
+    scenes:["需要应变和谋划的场景","解决问题、出主意的位置","信息灵活、可发挥才智的环境","斗智斗勇的互动方式"],
+    careers:["策略谋划类方向","分析应变型岗位","机智灵活的智囊角色"],
+    hidden:"你的隐藏优势是「敏锐与谋略」——你看人看事准、转得快，这种机灵劲儿能帮你在复杂局面里找到最优解。",
+    egg:"彩蛋：别人还在反应，你已经想好退路。",
+    quote:"“聪明不是算计，是把事办漂亮。”",
+    banner:"linear-gradient(160deg,#a88a6a,#6f5638)"
+  },
+  owl:{
+    name:"独立猫头鹰型", title:"沉静洞察者", avatar:"枭",
+    traits:["沉静独立","善于思考","内心自持","理性清醒"],
+    reason:"你的性格像一只独立的猫头鹰：偏爱安静、擅长独处思考，内心有自己的秩序和判断。你不盲从外界，习惯先观察再表态，理性清醒，精神上自给自足。",
+    scenes:["可独立专注的工作环境","需要深度思考的研究场景","尊重个人空间的关系","安静自持的生活方式"],
+    careers:["独立研究类方向","深度分析型岗位","冷静自持的判断角色"],
+    hidden:"你的隐藏优势是「独立与洞察」——你不依赖外界认可，能在独处中想清楚问题，这种清醒和定力非常难得。",
+    egg:"彩蛋：真正开口给建议时，往往一针见血。",
+    quote:"“安静不代表没想法，只是我在看。”",
+    banner:"linear-gradient(160deg,#6f7d9a,#46536f)"
+  },
+  rabbit:{
+    name:"温和小兔型", title:"软萌贴心者", avatar:"兔",
+    traits:["温柔善良","敏感贴心","谦让体贴","柔软温顺"],
+    reason:"你的性格像一只温和的小兔：心软善良、待人柔软，善于体察情绪、照顾别人感受。你谦让体贴、不爱冲突，需要被呵护和安全感，温顺的外表下藏着细腻的真心。",
+    scenes:["需要情绪照顾的相处场景","温和友善的团队氛围","被呵护、被尊重的关系","细心体贴的日常角色"],
+    careers:["关怀陪伴类方向","温柔服务型岗位","细腻贴心的支持角色"],
+    hidden:"你的隐藏优势是「共情与体贴」——你能敏锐接住别人的情绪，这种柔软的善意会让人感到被珍惜。",
+    egg:"彩蛋：谁对你温柔一点，你就记在心里很久。",
+    quote:"“我不伤人，也希望被温柔以待。”",
+    banner:"linear-gradient(160deg,#d9a4b8,#a86a82)"
+  }
+};
+
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+const $ = id => document.getElementById(id);
+
+function showView(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  $(name).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function startQuiz(){ current=0; answers=new Array(QUESTIONS.length).fill(null); showView("quiz"); renderQ(false); }
+function renderQ(animate=true){
+  const q=QUESTIONS[current];
+  $("stepText").textContent=(current+1)+" / "+QUESTIONS.length;
+  $("barFill").style.width=(current/QUESTIONS.length*100)+"%";
+  $("qIndex").textContent="第 "+(current+1)+" 题";
+  $("qTitle").textContent=q.q;
+  const box=$("opts"); box.innerHTML="";
+  const letters=["A","B","C","D"];
+  q.options.forEach((op,i)=>{
+    const div=document.createElement("div");
+    div.className="opt"+(answers[current]===i?" selected":"");
+    div.innerHTML=`<div class="badge">${letters[i]}</div><div class="txt">${op.t}</div>`;
+    div.onclick=()=>selectOption(i);
+    box.appendChild(div);
+  });
+  $("btnNext").textContent=current===QUESTIONS.length-1?"查看结果":"下一题";
+  $("btnBack").style.visibility=current===0?"hidden":"visible";
+  if(animate){const card=$("qCard");card.classList.remove("enter");void card.offsetWidth;card.classList.add("enter");}
+}
+function selectOption(i){ answers[current]=i; [...$("opts").children].forEach((el,idx)=>el.classList.toggle("selected",idx===i)); }
+function nextQ(){
+  if(answers[current]===null){ $("qCard").animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:300}); return; }
+  if(current<QUESTIONS.length-1){current++;renderQ();}else{finish();}
+}
+function prevQ(){ if(current>0){current--;renderQ();} }
+
+function calcScores(){
+  const scores={}; Object.keys(DIMS).forEach(k=>scores[k]=0);
+  answers.forEach((ans,qi)=>{ if(ans===null)return; scores[QUESTIONS[qi].options[ans].d]+=3; });
+  return scores;
+}
+function pickPersona(scores){ const order=Object.keys(PERSONAS);let best=order[0]; order.forEach(k=>{if(scores[k]>scores[best])best=k;}); return best; }
+function finish(){ const scores=calcScores(); renderResult(pickPersona(scores),scores); showView("result"); }
+function renderResult(key,scores){
+  const p=PERSONAS[key]; const max=Math.max(1,...Object.values(scores));
+  const bars=Object.keys(DIMS).map(k=>{const w=Math.round(scores[k]/max*100);return `<div class="bar-row"><div class="bl">${DIMS[k].label}</div><div class="bt"><i style="width:${w}%"></i></div><div class="bv">${scores[k]}</div></div>`;}).join("");
+  $("resultCard").innerHTML=`
+    <div class="result-banner" style="background:${p.banner}">
+      <div class="r-avatar">${p.avatar}</div>
+      <div class="r-kicker">你 的 小 动 物 人 格</div>
+      <div class="r-name">${p.name}</div>
+      <div class="r-cat">${p.title} · 与你高度契合</div>
+    </div>
+    <div class="r-quote">${p.quote}</div>
+    <div class="r-body">
+      <div class="r-block"><h3>动物画像</h3><div class="trait-list">${p.traits.map(t=>`<span>${t}</span>`).join("")}</div></div>
+      <div class="r-block"><h3>为什么是这只小动物</h3><p>${p.reason}</p></div>
+      <div class="r-block"><h3>日常表现</h3><div class="trait-list">${p.scenes.map(t=>`<span>${t}</span>`).join("")}</div></div>
+      <div class="r-block"><h3>相处角色参考</h3><div class="trait-list">${p.careers.map(t=>`<span>${t}</span>`).join("")}</div><p class="r-note">* 动物人格为趣味联想，不构成真实性格测评结论。</p></div>
+      <div class="r-block"><h3>隐藏优势</h3><p>${p.hidden}</p></div>
+      <div class="r-block"><h3>趣味彩蛋</h3><div class="egg">${p.egg}</div></div>
+      <div class="r-block"><h3>你的七维画像</h3><div class="bars">${bars}</div></div>
+    </div>`;
+}
+function restart(){ showView("home"); }
+if(QUESTIONS.length!==40) console.warn("题目数量为 "+QUESTIONS.length+"，预期 40");
+</script>
+</body>
+</html>
